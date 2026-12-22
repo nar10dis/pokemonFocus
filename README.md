@@ -489,11 +489,11 @@ les raretés ont été ajustées à la main.
 Détail, ordre et règles « ne jamais perdre les données » dans
 [`docs/local-apk.md`](docs/local-apk.md).
 
-- [ ] **`frontend` · L** — Couche de données locale (Dexie + logique copiée du backend, même interface que `api.ts`).
-- [ ] **`frontend` · S** — Sans compte (dresseur local), page Amis masquée.
+- [x] **`frontend` · L** — Couche de données locale (Dexie + logique copiée du backend, même interface que `api.ts`).
+- [x] **`frontend` · S** — Sans compte (dresseur local), page Amis masquée.
 - [ ] **`frontend` · S** — Doublons : « ×N » (nombre de captures) au lieu de « Niv. X » partout.
-- [ ] **`frontend` · M** — Sauvegarde auto + Exporter / Importer (avant tout usage réel).
-- [ ] **`frontend` · S** — Export statique (`output: "export"`, `result?id=`).
+- [ ] **`frontend` · M** — Sauvegarde auto + Exporter / Importer (avant tout usage réel). Fait dans le navigateur ; reste le stockage `Documents/PokemonFocus/` sous Capacitor.
+- [x] **`frontend` · S** — Export statique (`output: "export"`, `result?id=`).
 - [ ] **`frontend` · M** — Responsive 360 px, encoches, tactile, Wake Lock.
 - [ ] **`frontend` · M** — Capacitor + variante debug séparée + `make apk`.
 - [ ] **`frontend` · S** — Artworks en WebP ; notification de fin de session.
