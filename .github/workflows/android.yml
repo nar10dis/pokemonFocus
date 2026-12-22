@@ -1,0 +1,94 @@
+# APK Android signé, publié sur la GitHub Release du tag : Obtainium surveille les
+# Releases du dépôt et propose la mise à jour sur le téléphone.
+#
+#   git tag v0.1.0 && git push origin v0.1.0
+#
+# Même construction que `make apk-release` en local : image frontend/android.Dockerfile
+# + frontend/scripts/build-apk.sh. Secrets requis (Settings › Secrets › Actions) :
+#   ANDROID_KEYSTORE_BASE64   keystore encodée (base64 -w0 pokemonfocus.jks)
+#   ANDROID_KEYSTORE_PASSWORD
+#   ANDROID_KEY_ALIAS
+#   ANDROID_KEY_PASSWORD
+# La keystore ne doit JAMAIS changer : une autre clé = Android refuse la mise à jour.
+name: android
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # créer la Release et y joindre l'APK
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version depuis le tag
+        id: version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Tag « $GITHUB_REF_NAME » invalide : attendu vX.Y.Z (ex. v0.1.0)"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Vérifie les secrets de signature
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=0
+          for v in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "$(printenv "$v")" ]; then
+              echo "::error::Secret $v manquant (Settings › Secrets and variables › Actions)"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Décode la keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keystore.jks"
+          test -s "$RUNNER_TEMP/keystore.jks" || { echo "::error::ANDROID_KEYSTORE_BASE64 ne se décode pas"; exit 1; }
+
+      - name: Image de build Android
+        run: docker build -q -t pokemonfocus-android - < frontend/android.Dockerfile
+
+      - name: Construit l'APK signé
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        # `-e NOM` sans valeur : docker reprend la variable de l'environnement, sans
+        # l'écrire sur la ligne de commande (donc jamais dans les logs)
+        run: |
+          docker run --rm \
+            -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+            -e APP_VERSION -e KEYSTORE_PASSWORD -e KEY_ALIAS -e KEY_PASSWORD \
+            -e KEYSTORE_FILE=/keystore.jks \
+            -v "$RUNNER_TEMP/keystore.jks":/keystore.jks:ro \
+            -v "$GITHUB_WORKSPACE/frontend":/app \
+            pokemonfocus-android sh scripts/build-apk.sh release
+
+      - name: Efface la keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/keystore.jks"
+
+      - name: Publie sur la Release du tag
+        uses: softprops/action-gh-release@v2
+        with:
+          files: frontend/dist-apk/pokemonfocus-${{ steps.version.outputs.version }}.apk
+          fail_on_unmatched_files: true
