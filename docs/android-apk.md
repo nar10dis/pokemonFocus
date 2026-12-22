@@ -1,5 +1,10 @@
 # APK Android via GitHub Releases + Obtainium
 
+> **En pause (2026-12-22)** : on part sur l'APK 100 % local
+> ([`local-apk.md`](local-apk.md)). Ce plan serveur sera repris avec le NAS ;
+> les parties « responsive », « workflow `android.yml` » et « humain » restent
+> valables et sont référencées depuis `local-apk.md`.
+
 Plan découpé par branche. But : installer et **mettre à jour** l'app sur
 Android depuis GitHub, avec [Obtainium](https://github.com/ImranR98/Obtainium),
 sans Play Store, et pouvoir faire tourner le serveur n'importe où (PC +

@@ -472,15 +472,36 @@ Tenue par l'agent architecte (`main`). Chaque tâche indique la branche qui
 s'en charge et une taille : **S** (< 1 h), **M** (une demi-journée),
 **L** (plus). Cocher `[x]` à la livraison dans `main`.
 
-Décision : **APK Android publié sur GitHub Releases, installé et mis à jour
-avec Obtainium** (voir Objectif 1 bis et `docs/android-apk.md`). C'est une
-coquille Capacitor qui affiche le site ; l'URL du serveur se saisit au premier
-lancement. Pas d'application mobile « autonome » : le site reste l'unique code
-de l'interface.
+Décision (2026-12-22) : **APK Android 100 % local**, publié sur GitHub
+Releases et mis à jour avec Obtainium. Pas de serveur : le frontend est
+exporté en statique, embarqué dans une app Capacitor, et les données vivent
+dans le téléphone (IndexedDB) avec sauvegarde automatique dans `Documents/`.
+Plan : **[`docs/local-apk.md`](docs/local-apk.md)**. Le backend est gelé ;
+serveur, comptes et amis reviendront avec le NAS (Objectif 3).
 
-### Objectif 1 — Mettre le site en ligne
+### Objectif 1 — APK 100 % local (prioritaire)
 
-Bloquant (sans ça, le site ne fonctionne pas en production) :
+Détail, ordre et règles « ne jamais perdre les données » dans
+[`docs/local-apk.md`](docs/local-apk.md).
+
+- [ ] **`frontend` · L** — Couche de données locale (Dexie + logique copiée du backend, même interface que `api.ts`).
+- [ ] **`frontend` · S** — Sans compte (dresseur local), page Amis masquée.
+- [ ] **`frontend` · M** — Sauvegarde auto + Exporter / Importer (avant tout usage réel).
+- [ ] **`frontend` · S** — Export statique (`output: "export"`, `result?id=`).
+- [ ] **`frontend` · M** — Responsive 360 px, encoches, tactile, Wake Lock.
+- [ ] **`frontend` · M** — Capacitor + variante debug séparée + `make apk`.
+- [ ] **`frontend` · S** — Artworks en WebP ; notification de fin de session.
+- [ ] **`frontend` · M** — Workflow `android.yml` (APK signé → GitHub Release).
+- [ ] **`test` · M** — Vitest frontend : logique, `api-local`, migrations, export/import.
+- [ ] **`hardening` · S** — Relecture APK.
+- [ ] **humain · S** — Keystore (sauvegardée hors du dépôt) + secrets GitHub, Obtainium.
+
+### Objectif 3 — Serveur sur le NAS (en pause)
+
+Plan serveur : [`docs/android-apk.md`](docs/android-apk.md), plus l'import du
+fichier de sauvegarde local dans un compte. Tâches déjà listées :
+
+Mise en ligne :
 
 - [x] **`backend` · M — Étape de release : migrations + seed en prod.**
   L'image `prod` lance seulement `node dist/main`, et `prisma` / `tsx` sont
@@ -512,28 +533,7 @@ Important (avant d'avoir de vrais utilisateurs) :
 - [ ] **`backend` + `frontend` · M — RGPD** : page de confidentialité,
   suppression de compte (route + écran).
 
-### Objectif 1 bis — APK Android via GitHub + Obtainium
-
-Plan détaillé, découpé par branche : **[`docs/android-apk.md`](docs/android-apk.md)**.
-
-En bref : un tag `v*` déclenche une GitHub Action qui construit un APK
-Capacitor **signé avec une clé stable** et le publie sur la Release. Obtainium,
-sur le téléphone, surveille les Releases et installe les mises à jour. L'APK
-ne contient pas l'adresse du serveur : on la saisit au premier lancement. Côté
-serveur, c'est la stack de prod (Caddy) exposée en HTTPS sur le tailnet par
-`tailscale serve`, et sur un VPS demain : seul `PUBLIC_URL` change.
-
-- [ ] **`frontend` · M** — Responsive 360 px, viewport/encoches, tactile, Wake Lock (prioritaire).
-- [ ] **`backend` · S** — `PUBLIC_URL` / `SITE_ADDRESS`, front buildé avec `/api` relatif, `GET /health`.
-- [ ] **`backend` · S** — `make prod-tailscale`.
-- [ ] **`backend` · M** — Images Docker publiées sur GHCR au tag.
-- [ ] **`frontend` · M** — Projet Capacitor + écran « Serveur » + `make apk`.
-- [ ] **`frontend` · M** — Workflow `android.yml` (APK signé → GitHub Release).
-- [ ] **`test` · S** — Minuteur côté serveur (bloquant) + build Android en CI.
-- [ ] **`hardening` · S** — Relecture APK (cleartext, allowNavigation, secrets).
-- [ ] **humain · S** — Tailscale (MagicDNS + HTTPS), keystore + secrets GitHub, visibilité du dépôt, Obtainium.
-
-### Objectif 2 — Plus tard / idées
+### Objectif 2 — Plus tard / idées (après l'APK local)
 
 - [ ] **Droits Pokémon** · L — Les artworks, sprites et le nom appartiennent
   à Nintendo / The Pokémon Company. Acceptable pour un portfolio à accès
