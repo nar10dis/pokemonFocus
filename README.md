@@ -493,13 +493,14 @@ Détail, ordre et règles « ne jamais perdre les données » dans
 
 - [x] **`frontend` · L** — Couche de données locale (Dexie + logique copiée du backend, même interface que `api.ts`).
 - [x] **`frontend` · S** — Sans compte (dresseur local), page Amis masquée.
-- [ ] **`frontend` · S** — Doublons : « ×N » (nombre de captures) au lieu de « Niv. X » partout.
-- [ ] **`frontend` · M** — Sauvegarde auto + Exporter / Importer (avant tout usage réel). Fait dans le navigateur ; reste le stockage `Documents/PokemonFocus/` sous Capacitor.
+- [x] **`frontend` · S** — Doublons : « ×N » (nombre de captures) au lieu de « Niv. X » partout.
+- [x] **`frontend` · M** — Sauvegarde auto + Exporter / Importer, dans `Documents/PokemonFocus/` sous Android (à vérifier sur l’appareil).
 - [x] **`frontend` · S** — Export statique (`output: "export"`, `result?id=`).
-- [ ] **`frontend` · M** — Responsive 360 px, encoches, tactile, Wake Lock.
-- [ ] **`frontend` · M** — Capacitor + variante debug séparée + `make apk`.
-- [ ] **`frontend` · S** — Artworks en WebP ; notification de fin de session.
-- [ ] **`frontend` · M** — Workflow `android.yml` (APK signé → GitHub Release).
+- [ ] **`frontend` · M** — Responsive 360 px, tactile, Wake Lock (encoches : fait).
+- [x] **`frontend` · M** — Capacitor + variante debug séparée + `make apk`.
+- [x] **`frontend` · S** — Artworks en WebP (Kanto seulement, APK ≈ 5 Mo).
+- [ ] **`frontend` · S** — Notification de fin de session.
+- [x] **`frontend` · M** — Workflow `android.yml` (APK signé → GitHub Release).
 - [x] **`test` · M** — Vitest frontend : logique, `api-local`, migrations, export/import.
 - [ ] **`hardening` · S** — Relecture APK.
 - [ ] **humain · S** — Keystore (sauvegardée hors du dépôt) + secrets GitHub, Obtainium.

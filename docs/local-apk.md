@@ -108,7 +108,7 @@ ludique des doublons viendra plus tard (Roadmap, Objectif 2).
 
 Dans l'ordre :
 
-- [ ] **L — Couche de données locale.** `dexie` ; `src/lib/local/db.ts`
+- [x] **L — Couche de données locale.** `dexie` ; `src/lib/local/db.ts`
   (schéma v1 : `trainer`, `themes`, `sessions`, `captures`, `owned`,
   `meta`) ; `src/lib/game/` (logique copiée du backend, avec en tête
   « copié de backend/src/…, garder synchro ») ; `src/lib/local/api-local.ts`
@@ -119,45 +119,45 @@ Dans l'ordre :
   `src/lib/game/pokemon.json` (le seed du backend fait foi pour le format).
   **Kanto uniquement** (voir « Contenu de l'APK » ci-dessous).
   Bouton « Simuler une session » conservé en dev.
-- [ ] **S — Sans compte.** Mode `local` : `/` affiche « Nouveau dresseur »
+- [x] **S — Sans compte.** Mode `local` : `/` affiche « Nouveau dresseur »
   si aucun dresseur, sinon redirige vers `/home` ; pas de déconnexion ;
   page Amis et liens vers elle masqués.
-- [ ] **M — Sauvegarde / restauration** (règle 4) : export auto + avant
+- [x] **M — Sauvegarde / restauration** (règle 4) : export auto + avant
   migration, bouton Exporter / Importer sur le profil, écran de confirmation
   avant import. Écriture via `@capacitor/filesystem` (`Directory.Documents`)
   dans l'APK, téléchargement d'un fichier dans le navigateur. **À livrer
   avant la première utilisation réelle sur le téléphone.**
-- [ ] **S — Export statique.** `output: "export"` dans `next.config.ts`
+- [x] **S — Export statique.** `output: "export"` dans `next.config.ts`
   (lire la doc Next 16 dans `node_modules/next/dist/docs/`) ;
   `result/[id]` devient `result?id=` (une route dynamique ne s'exporte pas
   sans connaître les ids) ; `next/image` en `unoptimized`.
 - [ ] **M — Responsive 360 px, encoches, tactile, Wake Lock** : inchangé,
   voir [`android-apk.md`](android-apk.md) › frontend responsive.
-- [ ] **M — Capacitor** : `webDir: "out"` (le résultat de l'export, qui
+- [x] **M — Capacitor** : `webDir: "out"` (le résultat de l'export, qui
   **contient** les artworks cette fois), `appId` définitif, schéma/hostname
   par défaut figés (règle 2), variante `debug` séparée (règle 5), bouton
   retour Android (`@capacitor/app`), icône maison (pas un asset Nintendo).
   `make apk` (debug) et `make apk-release`. Committer `android/` sans
   `build/`, `.gradle/`, `local.properties`.
-- [ ] **S — Artworks en WebP** (script de conversion, noms inchangés à
+- [x] **S — Artworks en WebP** (script de conversion, noms inchangés à
   l'extension près) : 114 Mo de PNG, c'est le poids de chaque mise à jour
   téléchargée par Obtainium.
 - [ ] **S — Notification de fin de session** (`@capacitor/local-notifications`) :
   le minuteur est déjà calculé à partir des horodatages, donc juste ; la
   notif prévient quand l'écran est éteint.
-- [ ] **M — Workflow `.github/workflows/android.yml`** : identique à
+- [x] **M — Workflow `.github/workflows/android.yml`** : identique à
   [`android-apk.md`](android-apk.md) (tag `v*`, keystore depuis les secrets,
   `versionCode = MAJ*10000 + MIN*100 + PATCH`, APK sur la Release).
 
 ### `test`
 
-- [ ] **S — Vitest + `fake-indexeddb` dans `frontend/`.**
-- [ ] **S — Logique copiée** : reprendre les specs `capture`, `streak`,
+- [x] **S — Vitest + `fake-indexeddb` dans `frontend/`.**
+- [x] **S — Logique copiée** : reprendre les specs `capture`, `streak`,
   `titles` du backend sur `src/lib/game/` (même comportement des deux côtés).
-- [ ] **M — `api-local`** : cycle de vie d'une session (pause, reprise,
+- [x] **M — `api-local`** : cycle de vie d'une session (pause, reprise,
   abandon, complete), captures et niveaux, favoris, thèmes, avec RNG et
   horloge mockés.
-- [ ] **M — Données qui survivent** (le filet de la contrainte n°1) : une
+- [x] **M — Données qui survivent** (le filet de la contrainte n°1) : une
   base remplie en v1 → ouverture avec le schéma courant → rien de perdu ;
   export → import → données identiques ; import d'un fichier invalide →
   rien n'est modifié. Garder un fixture par version de schéma publiée.
