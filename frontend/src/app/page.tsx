@@ -3,14 +3,14 @@ import { LoginForm } from "@/components/login-form"
 import { NewTrainerForm } from "@/components/new-trainer-form"
 import { SpriteAnimation } from "@/components/sprite-animation"
 import { isLocalMode } from "@/lib/data-mode"
-import { numberedFrames } from "@/lib/sprites"
+import { overworldFrames } from "@/lib/assets"
 
 export default function Home() {
   return (
     <AuthShell
       left={
         <SpriteAnimation
-          frames={numberedFrames("/sprites/pokemon-overworld/ho-oh", 7)}
+          frames={overworldFrames("ho-oh", 7)}
           width={63}
           height={62}
           scale={4}
@@ -19,7 +19,7 @@ export default function Home() {
       }
       right={
         <SpriteAnimation
-          frames={numberedFrames("/sprites/pokemon-overworld/lugia", 7)}
+          frames={overworldFrames("lugia", 7)}
           width={63}
           height={61}
           scale={4}

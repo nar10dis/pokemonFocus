@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { artworkUrl } from "@/lib/assets"
 import { cn } from "@/lib/utils"
 import type { Pokemon } from "@/lib/api"
 
@@ -14,7 +15,7 @@ type PokemonImageProps = {
 export function PokemonImage({ pokemon, size, hidden, className, priority }: PokemonImageProps) {
   return (
     <Image
-      src={`/pokemon/${pokemon.image}.png`}
+      src={artworkUrl(pokemon.image)}
       alt={hidden ? "Pokémon inconnu" : pokemon.name}
       width={size}
       height={size}
