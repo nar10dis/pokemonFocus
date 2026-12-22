@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône maison (pas d'asset Nintendo) : un chronomètre blanc aux aiguilles jaunes,
+     façon menus HGSS. Zone sûre des icônes adaptatives : cercle de 66 dp au centre. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- bouton du chrono -->
+    <path android:fillColor="#0E8A55" android:pathData="M49,28h10v6h-10z" />
+    <path android:fillColor="#0E8A55" android:pathData="M45,25h18v4h-18z" />
+    <!-- ombre portée dure -->
+    <path android:fillColor="#0E8A55" android:pathData="M56,61m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0" />
+    <!-- cadran -->
+    <path android:fillColor="#FFFFFF" android:strokeColor="#0E8A55" android:strokeWidth="3"
+        android:pathData="M54,58m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0" />
+    <!-- aiguilles -->
+    <path android:fillColor="#F8C800" android:strokeColor="#B88A00" android:strokeWidth="1"
+        android:pathData="M52,40h4v19h-4z" />
+    <path android:fillColor="#E83838" android:strokeColor="#A01818" android:strokeWidth="1"
+        android:pathData="M54,56l12,7l-2,3.4l-12,-7z" />
+    <path android:fillColor="#0E8A55" android:pathData="M54,58m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+</vector>

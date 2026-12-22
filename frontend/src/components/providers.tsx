@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { useState } from "react"
+import { NativeBridge } from "@/components/native-bridge"
 import { Toaster } from "@/components/ui/sonner"
 import { ApiError } from "@/lib/api"
 
@@ -20,6 +21,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   )
   return (
     <QueryClientProvider client={client}>
+      <NativeBridge />
       {children}
       <Toaster position="top-center" richColors />
     </QueryClientProvider>

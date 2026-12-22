@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# APK construits par `make apk` / `make apk-release`
+/dist-apk/
+# keystore de signature : JAMAIS dans le dépôt
+*.jks
+*.keystore

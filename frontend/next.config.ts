@@ -3,7 +3,8 @@ import type { NextConfig } from "next";
 
 /** `local` (défaut) : app 100 % statique, données dans l'appareil (docs/local-apk.md) */
 const isLocal = process.env.NEXT_PUBLIC_DATA_MODE !== "server";
-const { version } = JSON.parse(readFileSync("./package.json", "utf8")) as { version: string };
+const version =
+  process.env.APP_VERSION ?? (JSON.parse(readFileSync("./package.json", "utf8")) as { version: string }).version;
 
 const nextConfig: NextConfig = {
   // export statique (dossier `out/`), embarqué tel quel dans l'APK : aucun serveur Node

@@ -44,6 +44,26 @@ shadcn:        ## make shadcn c="button card"
 clean:         ## Supprime aussi la DB et les node_modules des volumes
 	$(COMPOSE) down -v
 
+# --- APK Android, construit entièrement dans Docker (rien à installer : ni JDK, ni SDK,
+# ni Node). Image : frontend/android.Dockerfile ; script : frontend/scripts/build-apk.sh.
+# Caches (node_modules glibc, .next, Gradle, SDK) dans des volumes nommés : rapides après le 1er build.
+ANDROID_IMAGE = pokemonfocus-android
+ANDROID_RUN = docker run --rm -e HOST_UID=$(shell id -u) -e HOST_GID=$(shell id -g) -e APP_VERSION \
+	-v $(CURDIR)/frontend:/app \
+	-v pokemonfocus-android-node-modules:/app/node_modules \
+	-v pokemonfocus-android-next:/app/.next \
+	-v pokemonfocus-android-gradle:/cache/gradle \
+	-v pokemonfocus-android-sdk:/opt/android-sdk
+
+apk-image:
+	docker build -q -t $(ANDROID_IMAGE) - < frontend/android.Dockerfile
+apk: apk-image ## APK debug (« PokémonFocus DEV », à côté de la vraie app) → frontend/dist-apk/
+	$(ANDROID_RUN) $(ANDROID_IMAGE) sh scripts/build-apk.sh debug
+apk-release: apk-image ## APK signé : KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD dans l'environnement
+	@sh frontend/scripts/check-keystore-env.sh
+	$(ANDROID_RUN) -v "$(abspath $(KEYSTORE_FILE))":/keystore.jks:ro -e KEYSTORE_FILE=/keystore.jks \
+	  -e KEYSTORE_PASSWORD -e KEY_ALIAS -e KEY_PASSWORD $(ANDROID_IMAGE) sh scripts/build-apk.sh release
+
 # --- production (sur le serveur, avec un .env de prod : voir docker-compose.prod.yml)
 PROD = $(COMPOSE) -f docker-compose.prod.yml -p pokemonfocus-prod
 
@@ -62,4 +82,4 @@ prod-restore:  ## make prod-restore file=backups/pokemonfocus-2026-09-25.dump (�
 	$(PROD) exec -T backup sh -c 'pg_restore --clean --if-exists --no-owner -d $$PGDATABASE /backups/$(notdir $(file))'
 	$(PROD) start backend
 
-.PHONY: up up-back urls down logs re migrate studio shadcn clean prod-up prod-down prod-logs prod-backup prod-restore
+.PHONY: up up-back urls down logs re migrate studio shadcn clean apk-image apk apk-release prod-up prod-down prod-logs prod-backup prod-restore

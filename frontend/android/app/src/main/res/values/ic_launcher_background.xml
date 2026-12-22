@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- vert menu HGSS (variable CSS bg) -->
+    <color name="ic_launcher_background">#18D384</color>
+</resources>
