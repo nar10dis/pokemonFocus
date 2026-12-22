@@ -478,6 +478,8 @@ exporté en statique, embarqué dans une app Capacitor, et les données vivent
 dans le téléphone (IndexedDB) avec sauvegarde automatique dans `Documents/`.
 Plan : **[`docs/local-apk.md`](docs/local-apk.md)**. Le backend est gelé ;
 serveur, comptes et amis reviendront avec le NAS (Objectif 3).
+**Contenu : 1re génération (Kanto) seulement** pour l'instant, la seule dont
+les raretés ont été ajustées à la main.
 
 ### Objectif 1 — APK 100 % local (prioritaire)
 
@@ -542,5 +544,8 @@ Important (avant d'avoir de vrais utilisateurs) :
 - [ ] **`frontend` · S — PWA** (optionnel, alternative plus légère à l'APK) :
   manifest + icônes pour installer le site sur l'écran d'accueil.
 - [ ] Équilibrage des captures (`capture.config.ts`, valeurs provisoires).
+- [ ] **humain puis `backend` + `frontend` · M par génération — Ouvrir les
+  générations 2+ dans l'APK** : rééquilibrer les raretés dans
+  `pokedex-fr.html`, livrer `pokemon.json`, puis élargir le catalogue embarqué.
 - [ ] Features : échanges entre amis, évolutions, badges d'arène, classement
   hebdo.

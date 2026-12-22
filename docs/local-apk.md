@@ -72,6 +72,22 @@ pas purger le stockage).
 
 ## Tâches
 
+### Contenu de l'APK : 1re génération seulement
+
+Décision (2026-12-22) : **l'APK ne contient que Kanto (n° 1 à 151)**. C'est
+la seule région dont les raretés ont été rééquilibrées à la main (commit
+`8f353ff`, outil `frontend/public/pokedex-fr.html`) ; les autres gardent les
+valeurs générées automatiquement.
+
+- Catalogue embarqué (`src/lib/game/pokemon.json`) filtré sur Kanto, artworks
+  et sprites overworld limités aux 151 (APK plus léger).
+- Choix de région (go-work, profil) : seulement Kanto.
+- Prévoir l'ajout d'une région sans perte de données : les ids restent ceux du
+  Pokédex national, une nouvelle région = un catalogue plus grand, pas une
+  migration des données du joueur.
+- Ajouter une génération plus tard = la rééquilibrer d'abord dans l'outil,
+  livrer les raretés (`backend`), puis l'ouvrir dans l'APK (`frontend`).
+
 ### `frontend` (l'essentiel du travail)
 
 Dans l'ordre :
@@ -85,6 +101,7 @@ Dans l'ordre :
   `streakDays`, `dropChance`…). Le tirage prend un RNG injectable (pour les
   tests). Catalogue : `backend/prisma/data/pokemon.json` copié dans
   `src/lib/game/pokemon.json` (le seed du backend fait foi pour le format).
+  **Kanto uniquement** (voir « Contenu de l'APK » ci-dessous).
   Bouton « Simuler une session » conservé en dev.
 - [ ] **S — Sans compte.** Mode `local` : `/` affiche « Nouveau dresseur »
   si aucun dresseur, sinon redirige vers `/home` ; pas de déconnexion ;
