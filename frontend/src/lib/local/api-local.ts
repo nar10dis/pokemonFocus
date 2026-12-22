@@ -32,8 +32,10 @@ import { byRegion, POKEDEX, pokemonById } from "@/lib/game/catalog"
 import { addDays, computeStreak, dayKey, startOfWeek } from "@/lib/game/streak"
 import { isUnlocked, TITLE_WORDS, titleLabel } from "@/lib/game/titles"
 import { ALL_REGIONS, LOCAL_REGIONS } from "@/lib/regions"
+import { TEST_SESSION_MINUTES, isTestMode } from "@/lib/test-mode"
+import Dexie from "dexie"
 import { openDb, saveAutoBackup } from "./backup"
-import { PokemonFocusDb, type SessionRow, type ThemeRow, type TrainerRow } from "./db"
+import { DB_NAME, PokemonFocusDb, TEST_DB_NAME, type SessionRow, type ThemeRow, type TrainerRow } from "./db"
 
 /** même marge que le backend entre la fin prévue et l'appel à `complete` */
 const COMPLETE_TOLERANCE_MS = 5_000
@@ -58,17 +60,24 @@ export type LocalApiOptions = {
   db?: PokemonFocusDb
   now?: () => Date
   random?: () => number
+  /**
+   * Mode test : sessions de 1, 2 ou 5 min, simulation autorisée, dresseur « Test »
+   * créé tout seul, et AUCUNE sauvegarde automatique (rien dans Documents/PokemonFocus).
+   * La base passée doit être celle du mode test (`getLocalApi` s'en charge).
+   */
+  testMode?: boolean
 }
 
 export function createLocalApi({
   db = new PokemonFocusDb(),
   now = () => new Date(),
   random = Math.random,
+  testMode = false,
 }: LocalApiOptions = {}) {
   let ready: Promise<void> | null = null
   /** ouvre la base une seule fois (avec sauvegarde avant migration), avant toute opération */
   const open = async () => {
-    ready ??= openDb(db, db.name).catch((err) => {
+    ready ??= openDb(db, db.name, { autoBackup: !testMode }).catch((err) => {
       ready = null
       throw err
     })
@@ -80,9 +89,16 @@ export function createLocalApi({
   // ---------- dresseur ----------
 
   async function trainer(): Promise<TrainerRow> {
-    const t = await (await open()).trainer.get(1)
-    if (!t) throw new ApiError(401, ["Aucun dresseur : crée-le d'abord"])
-    return t
+    const d = await open()
+    const t = await d.trainer.get(1)
+    if (t) return t
+    if (testMode) {
+      // mode test : pas d'écran « Nouveau dresseur », un dresseur jetable est créé
+      // plusieurs requêtes peuvent arriver en même temps : la seconde trouve le dresseur déjà créé
+      await createTrainer("Test").catch(() => {})
+      return (await d.trainer.get(1))!
+    }
+    throw new ApiError(401, ["Aucun dresseur : crée-le d'abord"])
   }
 
   const toUser = (t: TrainerRow): User => ({
@@ -432,7 +448,8 @@ export function createLocalApi({
     await trainer()
     if (!(LOCAL_REGIONS as readonly string[]).includes(dto.region)) throw badRequest("Région inconnue")
     if (!Number.isInteger(dto.plannedMinutes)) throw badRequest("Durée invalide")
-    if (dto.plannedMinutes < SESSION_MIN_MINUTES) throw badRequest(`Durée minimum : ${SESSION_MIN_MINUTES} min`)
+    const shortTest = testMode && (TEST_SESSION_MINUTES as readonly number[]).includes(dto.plannedMinutes)
+    if (!shortTest && dto.plannedMinutes < SESSION_MIN_MINUTES) throw badRequest(`Durée minimum : ${SESSION_MIN_MINUTES} min`)
     if (dto.plannedMinutes > SESSION_MAX_MINUTES) throw badRequest(`Durée maximum : ${SESSION_MAX_MINUTES} min`)
     if (await findActive()) throw conflict("Une session est déjà en cours")
     if (dto.themeId !== undefined) await ensureTheme(dto.themeId)
@@ -530,13 +547,13 @@ export function createLocalApi({
         })),
       )
     })
-    await saveAutoBackup(d, "session")
+    if (!testMode) await saveAutoBackup(d, "session")
     return session(id)
   }
 
   /** test (dev uniquement) : session d'1 h déjà écoulée, terminée avec de vraies captures */
   async function simulateSession(dto: { region: string; themeId?: number }) {
-    if (process.env.NODE_ENV === "production") throw notFound()
+    if (process.env.NODE_ENV === "production" && !testMode) throw notFound()
     const s = await startSession({ ...dto, plannedMinutes: SIMULATED_MINUTES })
     await (await open()).sessions.update(s.id, {
       startedAt: new Date(now().getTime() - SIMULATED_MINUTES * 60_000).toISOString(),
@@ -596,7 +613,7 @@ export function createLocalApi({
     logout: async () => {},
   } satisfies AuthApi
 
-  return { api, authApi, createTrainer, db, open }
+  return { api, authApi, createTrainer, db, open, testMode }
 }
 
 export type LocalApi = ReturnType<typeof createLocalApi>
@@ -604,8 +621,24 @@ export type LocalApi = ReturnType<typeof createLocalApi>
 let instance: LocalApi | null = null
 /** instance par défaut, créée au premier appel (jamais pendant le build statique) */
 export function getLocalApi() {
-  instance ??= createLocalApi()
+  if (!instance) {
+    // mode test : on ouvre UNIQUEMENT la base de test, la vraie n'est jamais touchée
+    const testMode = isTestMode()
+    instance = createLocalApi({ db: new PokemonFocusDb(testMode ? TEST_DB_NAME : DB_NAME), testMode })
+  }
   return instance
+}
+
+/**
+ * Efface la base du mode test (et seulement elle : le nom est fixe). Si l'instance
+ * courante l'utilise, elle est fermée ; la suivante repartira d'une base vide.
+ */
+export async function resetTestData() {
+  if (instance?.db.name === TEST_DB_NAME) {
+    instance.db.close()
+    instance = null
+  }
+  await Dexie.delete(TEST_DB_NAME)
 }
 
 /** proxys paresseux : `localApi.profile()` crée l'instance seulement au premier appel */

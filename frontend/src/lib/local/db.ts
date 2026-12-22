@@ -21,6 +21,8 @@ import Dexie, { type EntityTable } from "dexie"
 import type { AvatarCosmetic, SessionStatus } from "@/lib/api-types"
 
 export const DB_NAME = "pokemonfocus"
+/** base du mode test (src/lib/test-mode.ts) : même schéma, données jetables */
+export const TEST_DB_NAME = "pokemonfocus-test"
 /** version courante du schéma (= dernière `this.version(n)` déclarée) */
 export const SCHEMA_VERSION = 1
 

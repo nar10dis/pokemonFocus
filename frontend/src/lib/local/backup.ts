@@ -125,9 +125,10 @@ export async function saveAutoBackup(db: PokemonFocusDb, reason: string) {
  * sont d'abord copiées dans une sauvegarde automatique (avec leur `schemaVersion`
  * d'origine). Si cette sauvegarde échoue, on n'ouvre PAS la base : mieux vaut une
  * app bloquée qu'une migration sans filet.
+ * `autoBackup: false` (mode test) : pas de sauvegarde, les données sont jetables.
  */
-export async function openDb(db: PokemonFocusDb, name = DB_NAME) {
-  if (await Dexie.exists(name)) {
+export async function openDb(db: PokemonFocusDb, name = DB_NAME, { autoBackup = true } = {}) {
+  if (autoBackup && (await Dexie.exists(name))) {
     const raw = new Dexie(name)
     await raw.open() // ouverture sans schéma : lit la version existante telle quelle
     try {

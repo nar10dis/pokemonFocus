@@ -5,6 +5,7 @@
  */
 import { getLocalApi } from "./api-local"
 import {
+  BackupError,
   backupFileName,
   createBackup,
   parseBackup,
@@ -14,8 +15,11 @@ import {
 } from "./backup"
 import { getBackupStorage } from "./backup-storage"
 
+/** en mode test, la sauvegarde est coupée : un import écraserait la base de test, un export polluerait Documents */
 async function localDb() {
-  return getLocalApi().open()
+  const local = getLocalApi()
+  if (local.testMode) throw new BackupError("Sauvegarde désactivée en mode test")
+  return local.open()
 }
 
 /** Remet un fichier de sauvegarde à l'utilisateur ; renvoie où le trouver (« Documents/PokemonFocus/… »). */
@@ -28,6 +32,7 @@ export async function exportBackup(): Promise<string> {
 
 /** Fait choisir un fichier et le valide (lève `BackupError`) ; `null` si annulé. Rien n'est écrit. */
 export async function pickBackupFile(): Promise<BackupFile | null> {
+  if (getLocalApi().testMode) throw new BackupError("Sauvegarde désactivée en mode test")
   const text = await getBackupStorage().pickFile()
   return text === null ? null : parseBackup(text)
 }
