@@ -472,22 +472,24 @@ Tenue par l'agent architecte (`main`). Chaque tâche indique la branche qui
 s'en charge et une taille : **S** (< 1 h), **M** (une demi-journée),
 **L** (plus). Cocher `[x]` à la livraison dans `main`.
 
-Décision : **APK Android perso via Tailscale** (voir Objectif 1 bis). C'est
-une coquille Capacitor qui affiche le site servi par le PC. Pas d'application
-mobile « autonome » : le site reste l'unique code de l'interface.
+Décision : **APK Android publié sur GitHub Releases, installé et mis à jour
+avec Obtainium** (voir Objectif 1 bis et `docs/android-apk.md`). C'est une
+coquille Capacitor qui affiche le site ; l'URL du serveur se saisit au premier
+lancement. Pas d'application mobile « autonome » : le site reste l'unique code
+de l'interface.
 
 ### Objectif 1 — Mettre le site en ligne
 
 Bloquant (sans ça, le site ne fonctionne pas en production) :
 
-- [ ] **`backend` · M — Étape de release : migrations + seed en prod.**
+- [x] **`backend` · M — Étape de release : migrations + seed en prod.**
   L'image `prod` lance seulement `node dist/main`, et `prisma` / `tsx` sont
   en devDependencies donc absents. Prévoir une commande de release
   (`prisma migrate deploy` + seed du Pokédex) exécutable avant le démarrage.
-- [ ] **`backend` · M — `docker-compose.prod.yml`.** Images `target: prod`,
+- [x] **`backend` · M — `docker-compose.prod.yml`.** Images `target: prod`,
   pas de volume de code, Postgres **non exposé** (pas de port publié),
   variables depuis un `.env` de prod, `restart: unless-stopped`.
-- [ ] **`backend` · M — Reverse proxy Caddy + HTTPS.** Front sur `/`, API sur
+- [x] **`backend` · M — Reverse proxy Caddy + HTTPS.** Front sur `/`, API sur
   `/api`, un seul domaine : le cookie JWT est `secure` en prod (exige HTTPS)
   et `sameSite: 'lax'` (exige le même site). Caddy obtient le certificat
   tout seul. Adapter le préfixe `/api` côté Nest et `NEXT_PUBLIC_API_URL`.
@@ -505,72 +507,31 @@ Important (avant d'avoir de vrais utilisateurs) :
   que la durée d'une session et les captures dépendent des horodatages du
   serveur, pas d'un compteur côté navigateur (un onglet en veille ou
   trafiqué ne doit rien changer).
-- [ ] **`backend` · S — Sauvegardes** : `pg_dump` quotidien + procédure de
+- [x] **`backend` · S — Sauvegardes** : `pg_dump` quotidien + procédure de
   restauration testée une fois.
 - [ ] **`backend` + `frontend` · M — RGPD** : page de confidentialité,
   suppression de compte (route + écran).
 
-### Objectif 1 bis — APK Android perso via Tailscale
+### Objectif 1 bis — APK Android via GitHub + Obtainium
 
-But : utiliser l'app sur son téléphone, **depuis n'importe où**, sans
-hébergement. Le serveur reste sur le PC (stack `main`, ports 3000/4000).
+Plan détaillé, découpé par branche : **[`docs/android-apk.md`](docs/android-apk.md)**.
 
-Principe :
+En bref : un tag `v*` déclenche une GitHub Action qui construit un APK
+Capacitor **signé avec une clé stable** et le publie sur la Release. Obtainium,
+sur le téléphone, surveille les Releases et installe les mises à jour. L'APK
+ne contient pas l'adresse du serveur : on la saisit au premier lancement. Côté
+serveur, c'est la stack de prod (Caddy) exposée en HTTPS sur le tailnet par
+`tailscale serve`, et sur un VPS demain : seul `PUBLIC_URL` change.
 
-- [Tailscale](https://tailscale.com) relie le téléphone et le PC par un réseau
-  privé chiffré (WireGuard). Le PC a une IP fixe en `100.x.y.z`, joignable en
-  4G comme en Wi-Fi, sans ouvrir de port sur la box.
-- L'APK est une coquille [Capacitor](https://capacitorjs.com) : une WebView
-  qui charge `http://<HOST_IP>:3000`. Le frontend et l'API sont sur la même IP
-  (seul le port change), donc le cookie JWT `sameSite: 'lax'` reste
-  « same-site ». Il n'y a ni export statique ni changement d'auth.
-- Le trafic est en HTTP simple, mais il est chiffré par le tunnel Tailscale.
-- Limites : le PC doit être allumé avec `make up` lancé sur `main`, et
-  Tailscale doit être actif sur les deux appareils. Seuls les appareils du
-  compte Tailscale y ont accès.
-
-Tâches :
-
-- [ ] **humain · S — Installer Tailscale** (`sudo` et une connexion au
-  compte, donc pas délégable).
-  PC : `curl -fsSL https://tailscale.com/install.sh | sh`, `sudo tailscale up`,
-  puis `tailscale ip -4`. Téléphone : app Tailscale (Play Store), même compte.
-  Ajouter `HOST_IP=100.x.y.z` dans `.env` (les agents n'y touchent pas).
-  Test : `http://<HOST_IP>:4000` répond dans le navigateur du téléphone en 4G.
-  Si `ufw` est actif : `sudo ufw allow in on tailscale0`.
-- [ ] **`backend` · S — `HOST_IP` dans la stack de dev.** Dans
-  `docker-compose.yml`, remplacer `localhost` par `${HOST_IP:-localhost}` dans
-  `FRONTEND_URL` (origine CORS) et `NEXT_PUBLIC_API_URL`, et passer `HOST_IP`
-  au conteneur frontend. `make urls` affiche aussi l'adresse Tailscale si
-  `HOST_IP` est défini. Documenter `HOST_IP` dans la section 5.
-- [ ] **`frontend` · S — Accès dev depuis le réseau.** Dans `next.config.ts`,
-  ajouter `allowedDevOrigins: [process.env.HOST_IP]` si la variable est
-  définie (sinon Next 16 bloque les ressources de dev). Fini quand :
-  l'app marche dans Chrome sur le téléphone en 4G (`http://<HOST_IP>:3000`).
-- [ ] **`frontend` · M — Projet Capacitor** (dépend des deux tâches
-  précédentes). Installer `@capacitor/core`, `@capacitor/android` et
-  `@capacitor/cli` (dev). `webDir` = un dossier `cap-shell/` qui ne contient
-  qu'un `index.html` vide. **Pas `public/`**, sinon ~116 Mo de sprites
-  finissent dans l'APK. Dans `capacitor.config.ts` :
-  ``server: { url: `http://${process.env.HOST_IP}:3000`, cleartext: true }``,
-  avec une erreur claire si `HOST_IP` manque. Puis `npx cap add android`,
-  sans committer les fichiers générés (`build/`, `.gradle/`,
-  `local.properties`).
-- [ ] **`frontend` · S — `make apk` / `make apk-install`.** Build sur l'hôte,
-  pas dans Docker, car le SDK Android est sur l'hôte : `npx cap sync android`,
-  puis `./gradlew assembleDebug`, puis
-  `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
-  Prérequis humain : SDK Android et JDK 21 (fournis par Android Studio),
-  débogage USB activé sur le téléphone. Fini quand : connexion → session →
-  résultat marche dans l'APK, en 4G.
-- [ ] **`hardening` · S — Relecture.** Vérifier que `cleartext` et CORS se
-  limitent à `HOST_IP` et qu'aucune IP n'est codée en dur dans le dépôt.
-- [ ] **`test` · S** — la tâche « Minuteur calculé côté serveur » (Objectif 1)
-  devient prioritaire : Android met en pause le JavaScript d'une app en
-  arrière-plan.
-
-Plus tard, si l'app est hébergée (Objectif 1), il suffira de pointer
-`server.url` vers le domaine HTTPS de prod et de retirer `cleartext`.
+- [ ] **`frontend` · M** — Responsive 360 px, viewport/encoches, tactile, Wake Lock (prioritaire).
+- [ ] **`backend` · S** — `PUBLIC_URL` / `SITE_ADDRESS`, front buildé avec `/api` relatif, `GET /health`.
+- [ ] **`backend` · S** — `make prod-tailscale`.
+- [ ] **`backend` · M** — Images Docker publiées sur GHCR au tag.
+- [ ] **`frontend` · M** — Projet Capacitor + écran « Serveur » + `make apk`.
+- [ ] **`frontend` · M** — Workflow `android.yml` (APK signé → GitHub Release).
+- [ ] **`test` · S** — Minuteur côté serveur (bloquant) + build Android en CI.
+- [ ] **`hardening` · S** — Relecture APK (cleartext, allowNavigation, secrets).
+- [ ] **humain · S** — Tailscale (MagicDNS + HTTPS), keystore + secrets GitHub, visibilité du dépôt, Obtainium.
 
 ### Objectif 2 — Plus tard / idées
 
