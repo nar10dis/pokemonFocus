@@ -1,0 +1,547 @@
+{
+ "format": 1,
+ "appVersion": "fixture",
+ "schemaVersion": 1,
+ "exportedAt": "2025-11-14T08:10:00.000Z",
+ "data": {
+  "trainer": {
+   "id": 1,
+   "username": "Sacha",
+   "createdAt": "2025-11-10T08:00:00.000Z",
+   "titleNoun": "explorateur",
+   "titleAdjective": "calme",
+   "favoriteRegion": null,
+   "weeklyGoalMinutes": 600,
+   "workDays": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "avatarPokemonId": 3,
+   "avatarColor": "#18d384",
+   "avatarCosmetics": []
+  },
+  "themes": [
+   {
+    "name": "Études",
+    "color": "#ff0000",
+    "emoji": "📚",
+    "weeklyGoalMinutes": null,
+    "createdAt": "2025-11-10T08:00:00.000Z",
+    "id": 1
+   },
+   {
+    "name": "Sport",
+    "color": "#0000ff",
+    "emoji": "🏃",
+    "weeklyGoalMinutes": 120,
+    "createdAt": "2025-11-10T08:00:00.000Z",
+    "id": 2
+   }
+  ],
+  "sessions": [
+   {
+    "themeId": 1,
+    "region": "Kanto",
+    "plannedMinutes": 120,
+    "status": "COMPLETED",
+    "startedAt": "2025-11-10T08:00:00.000Z",
+    "pausedAt": null,
+    "pausedMs": 0,
+    "endedAt": "2025-11-10T10:00:00.000Z",
+    "streakDays": 0,
+    "id": 1
+   },
+   {
+    "themeId": null,
+    "region": "Kanto",
+    "plannedMinutes": 30,
+    "status": "COMPLETED",
+    "startedAt": "2025-11-11T08:00:00.000Z",
+    "pausedAt": null,
+    "pausedMs": 0,
+    "endedAt": "2025-11-11T08:30:00.000Z",
+    "streakDays": 1,
+    "id": 2
+   },
+   {
+    "themeId": 1,
+    "region": "Kanto",
+    "plannedMinutes": 120,
+    "status": "COMPLETED",
+    "startedAt": "2025-11-12T08:00:00.000Z",
+    "pausedAt": null,
+    "pausedMs": 0,
+    "endedAt": "2025-11-12T10:00:00.000Z",
+    "streakDays": 2,
+    "id": 3
+   },
+   {
+    "themeId": null,
+    "region": "Kanto",
+    "plannedMinutes": 30,
+    "status": "COMPLETED",
+    "startedAt": "2025-11-13T08:00:00.000Z",
+    "pausedAt": null,
+    "pausedMs": 0,
+    "endedAt": "2025-11-13T08:30:00.000Z",
+    "streakDays": 3,
+    "id": 4
+   },
+   {
+    "themeId": null,
+    "region": "Kanto",
+    "plannedMinutes": 45,
+    "status": "ABANDONED",
+    "startedAt": "2025-11-14T08:00:00.000Z",
+    "pausedAt": null,
+    "pausedMs": 0,
+    "endedAt": "2025-11-14T08:10:00.000Z",
+    "streakDays": null,
+    "id": 5
+   }
+  ],
+  "captures": [
+   {
+    "sessionId": 1,
+    "pokemonId": 29,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-10T10:00:00.000Z",
+    "dropChance": 0.008974964572508267,
+    "baseDropChance": 0.008974964572508267,
+    "id": 1
+   },
+   {
+    "sessionId": 1,
+    "pokemonId": 54,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-10T10:00:00.000Z",
+    "dropChance": 0.009919697685403874,
+    "baseDropChance": 0.009919697685403874,
+    "id": 2
+   },
+   {
+    "sessionId": 1,
+    "pokemonId": 62,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-10T10:00:00.000Z",
+    "dropChance": 0.006140765233821445,
+    "baseDropChance": 0.006140765233821445,
+    "id": 3
+   },
+   {
+    "sessionId": 1,
+    "pokemonId": 3,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-10T10:00:00.000Z",
+    "dropChance": 0.0022437411431270667,
+    "baseDropChance": 0.0022437411431270667,
+    "id": 4
+   },
+   {
+    "sessionId": 1,
+    "pokemonId": 90,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-10T10:00:00.000Z",
+    "dropChance": 0.008384506376948512,
+    "baseDropChance": 0.008384506376948512,
+    "id": 5
+   },
+   {
+    "sessionId": 1,
+    "pokemonId": 97,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-10T10:00:00.000Z",
+    "dropChance": 0.00684931506849315,
+    "baseDropChance": 0.00684931506849315,
+    "id": 6
+   },
+   {
+    "sessionId": 1,
+    "pokemonId": 66,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-10T10:00:00.000Z",
+    "dropChance": 0.008502598016060462,
+    "baseDropChance": 0.008502598016060462,
+    "id": 7
+   },
+   {
+    "sessionId": 1,
+    "pokemonId": 122,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-10T10:00:00.000Z",
+    "dropChance": 0.006613131790269249,
+    "baseDropChance": 0.006613131790269249,
+    "id": 8
+   },
+   {
+    "sessionId": 1,
+    "pokemonId": 56,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-10T10:00:00.000Z",
+    "dropChance": 0.00803023145961266,
+    "baseDropChance": 0.00803023145961266,
+    "id": 9
+   },
+   {
+    "sessionId": 2,
+    "pokemonId": 71,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-11T08:30:00.000Z",
+    "dropChance": 0.005786490316485593,
+    "baseDropChance": 0.005786490316485593,
+    "id": 10
+   },
+   {
+    "sessionId": 2,
+    "pokemonId": 4,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-11T08:30:00.000Z",
+    "dropChance": 0.005786490316485593,
+    "baseDropChance": 0.005786490316485593,
+    "id": 11
+   },
+   {
+    "sessionId": 2,
+    "pokemonId": 40,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-11T08:30:00.000Z",
+    "dropChance": 0.006258856872933397,
+    "baseDropChance": 0.006258856872933397,
+    "id": 12
+   },
+   {
+    "sessionId": 2,
+    "pokemonId": 61,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-11T08:30:00.000Z",
+    "dropChance": 0.0067312234293812,
+    "baseDropChance": 0.0067312234293812,
+    "id": 13
+   },
+   {
+    "sessionId": 2,
+    "pokemonId": 10,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-11T08:30:00.000Z",
+    "dropChance": 0.009565422768068021,
+    "baseDropChance": 0.009565422768068021,
+    "id": 14
+   },
+   {
+    "sessionId": 3,
+    "pokemonId": 48,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-12T10:00:00.000Z",
+    "dropChance": 0.008502598016060462,
+    "baseDropChance": 0.008502598016060462,
+    "id": 15
+   },
+   {
+    "sessionId": 3,
+    "pokemonId": 26,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-12T10:00:00.000Z",
+    "dropChance": 0.00543221539914974,
+    "baseDropChance": 0.00543221539914974,
+    "id": 16
+   },
+   {
+    "sessionId": 3,
+    "pokemonId": 39,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-12T10:00:00.000Z",
+    "dropChance": 0.006613131790269249,
+    "baseDropChance": 0.006613131790269249,
+    "id": 17
+   },
+   {
+    "sessionId": 3,
+    "pokemonId": 31,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-12T10:00:00.000Z",
+    "dropChance": 0.005668398677373642,
+    "baseDropChance": 0.005668398677373642,
+    "id": 18
+   },
+   {
+    "sessionId": 3,
+    "pokemonId": 44,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-12T10:00:00.000Z",
+    "dropChance": 0.006613131790269249,
+    "baseDropChance": 0.006613131790269249,
+    "id": 19
+   },
+   {
+    "sessionId": 3,
+    "pokemonId": 13,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-12T10:00:00.000Z",
+    "dropChance": 0.01074633915918753,
+    "baseDropChance": 0.01074633915918753,
+    "id": 20
+   },
+   {
+    "sessionId": 3,
+    "pokemonId": 7,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-12T10:00:00.000Z",
+    "dropChance": 0.005904581955597544,
+    "baseDropChance": 0.005904581955597544,
+    "id": 21
+   },
+   {
+    "sessionId": 3,
+    "pokemonId": 121,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-12T10:00:00.000Z",
+    "dropChance": 0.005786490316485593,
+    "baseDropChance": 0.005786490316485593,
+    "id": 22
+   },
+   {
+    "sessionId": 3,
+    "pokemonId": 11,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-12T10:00:00.000Z",
+    "dropChance": 0.009683514407179971,
+    "baseDropChance": 0.009683514407179971,
+    "id": 23
+   },
+   {
+    "sessionId": 4,
+    "pokemonId": 108,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-13T08:30:00.000Z",
+    "dropChance": 0.007161305470767786,
+    "baseDropChance": 0.007203589985829003,
+    "id": 24
+   },
+   {
+    "sessionId": 4,
+    "pokemonId": 54,
+    "isNew": false,
+    "countAfter": 2,
+    "capturedAt": "2025-11-13T08:30:00.000Z",
+    "dropChance": 0.009861469828598262,
+    "baseDropChance": 0.009919697685403874,
+    "id": 25
+   },
+   {
+    "sessionId": 4,
+    "pokemonId": 77,
+    "isNew": true,
+    "countAfter": 1,
+    "capturedAt": "2025-11-13T08:30:00.000Z",
+    "dropChance": 0.008922282225874618,
+    "baseDropChance": 0.008974964572508267,
+    "id": 26
+   }
+  ],
+  "owned": [
+   {
+    "pokemonId": 3,
+    "captureCount": 1,
+    "favoriteSlot": 1,
+    "firstCapturedAt": "2025-11-10T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-10T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 4,
+    "captureCount": 1,
+    "favoriteSlot": 2,
+    "firstCapturedAt": "2025-11-11T08:30:00.000Z",
+    "lastCapturedAt": "2025-11-11T08:30:00.000Z"
+   },
+   {
+    "pokemonId": 7,
+    "captureCount": 1,
+    "favoriteSlot": 3,
+    "firstCapturedAt": "2025-11-12T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-12T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 10,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-11T08:30:00.000Z",
+    "lastCapturedAt": "2025-11-11T08:30:00.000Z"
+   },
+   {
+    "pokemonId": 11,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-12T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-12T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 13,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-12T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-12T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 26,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-12T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-12T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 29,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-10T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-10T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 31,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-12T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-12T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 39,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-12T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-12T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 40,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-11T08:30:00.000Z",
+    "lastCapturedAt": "2025-11-11T08:30:00.000Z"
+   },
+   {
+    "pokemonId": 44,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-12T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-12T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 48,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-12T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-12T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 54,
+    "captureCount": 2,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-10T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-13T08:30:00.000Z"
+   },
+   {
+    "pokemonId": 56,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-10T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-10T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 61,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-11T08:30:00.000Z",
+    "lastCapturedAt": "2025-11-11T08:30:00.000Z"
+   },
+   {
+    "pokemonId": 62,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-10T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-10T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 66,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-10T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-10T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 71,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-11T08:30:00.000Z",
+    "lastCapturedAt": "2025-11-11T08:30:00.000Z"
+   },
+   {
+    "pokemonId": 77,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-13T08:30:00.000Z",
+    "lastCapturedAt": "2025-11-13T08:30:00.000Z"
+   },
+   {
+    "pokemonId": 90,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-10T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-10T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 97,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-10T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-10T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 108,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-13T08:30:00.000Z",
+    "lastCapturedAt": "2025-11-13T08:30:00.000Z"
+   },
+   {
+    "pokemonId": 121,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-12T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-12T10:00:00.000Z"
+   },
+   {
+    "pokemonId": 122,
+    "captureCount": 1,
+    "favoriteSlot": null,
+    "firstCapturedAt": "2025-11-10T10:00:00.000Z",
+    "lastCapturedAt": "2025-11-10T10:00:00.000Z"
+   }
+  ]
+ }
+}
