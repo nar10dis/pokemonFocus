@@ -10,6 +10,10 @@
  * chaque montée de version (voir `openDb`). On ne supprime jamais une table sans
  * migrer son contenu.
  *
+ * Doublons (décision 2026-12-22, docs/local-apk.md) : on stocke des NOMBRES de
+ * captures (`captureCount`, `countAfter`), pas de niveau. Le `level` / `levelAfter`
+ * de l'API en est déduit (`levelFromCount`), comme le calcule le serveur.
+ *
  * Les dates sont stockées en chaînes ISO (`toISOString()`) : même forme que l'API,
  * triables telles quelles, et sérialisables en JSON sans conversion.
  */
@@ -62,7 +66,8 @@ export type CaptureRow = {
   sessionId: number
   pokemonId: number
   isNew: boolean
-  levelAfter: number
+  /** nombre de captures de ce Pokémon après celle-ci (1 = nouveau) */
+  countAfter: number
   capturedAt: string
   dropChance: number | null
   baseDropChance: number | null
@@ -70,7 +75,6 @@ export type CaptureRow = {
 
 export type OwnedRow = {
   pokemonId: number
-  level: number
   captureCount: number
   favoriteSlot: number | null
   firstCapturedAt: string

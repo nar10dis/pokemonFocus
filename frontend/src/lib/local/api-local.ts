@@ -26,7 +26,8 @@ import type {
 } from "@/lib/api-types"
 import type { Api, AuthApi } from "@/lib/api"
 import { SESSION_MAX_MINUTES, SESSION_MIN_MINUTES } from "@/lib/game/capture.config"
-import { levelUpCaptures, rarityCapFor, rollCaptures } from "@/lib/game/capture"
+import { rarityCapFor, rollCaptures } from "@/lib/game/capture"
+import { CAPTURE_CONFIG } from "@/lib/game/capture.config"
 import { byRegion, POKEDEX, pokemonById } from "@/lib/game/catalog"
 import { addDays, computeStreak, dayKey, startOfWeek } from "@/lib/game/streak"
 import { isUnlocked, TITLE_WORDS, titleLabel } from "@/lib/game/titles"
@@ -42,6 +43,12 @@ const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i
 const USERNAME = /^[a-zA-Z0-9_-]+$/
 
 const ACTIVE: SessionRow["status"][] = ["RUNNING", "PAUSED"]
+
+/**
+ * Niveau exposé par l'API (contrat du serveur) : 1 à la première capture, +1 par
+ * doublon, plafonné. On ne stocke que le nombre de captures, le niveau s'en déduit.
+ */
+export const levelFromCount = (count: number) => Math.min(count, CAPTURE_CONFIG.maxLevel)
 
 const badRequest = (msg: string) => new ApiError(400, [msg])
 const notFound = (msg = "Introuvable") => new ApiError(404, [msg])
@@ -160,7 +167,7 @@ export function createLocalApi({
     const owned = await (await open()).owned.filter((o) => o.favoriteSlot !== null).toArray()
     return owned
       .sort((a, b) => (a.favoriteSlot ?? 0) - (b.favoriteSlot ?? 0))
-      .map((o) => ({ favoriteSlot: o.favoriteSlot, level: o.level, pokemon: pokemonById(o.pokemonId) }))
+      .map((o) => ({ favoriteSlot: o.favoriteSlot, level: levelFromCount(o.captureCount), pokemon: pokemonById(o.pokemonId) }))
   }
 
   async function profile(): Promise<Profile> {
@@ -246,9 +253,9 @@ export function createLocalApi({
   async function collection(): Promise<OwnedPokemon[]> {
     await trainer()
     const owned = await (await open()).owned.orderBy("pokemonId").toArray()
-    return owned.map(({ pokemonId, level, captureCount, favoriteSlot, firstCapturedAt, lastCapturedAt }) => ({
+    return owned.map(({ pokemonId, captureCount, favoriteSlot, firstCapturedAt, lastCapturedAt }) => ({
       pokemonId,
-      level,
+      level: levelFromCount(captureCount),
       captureCount,
       favoriteSlot,
       firstCapturedAt,
@@ -374,7 +381,7 @@ export function createLocalApi({
           id: c.id,
           pokemonId: c.pokemonId,
           isNew: c.isNew,
-          levelAfter: c.levelAfter,
+          levelAfter: levelFromCount(c.countAfter),
           capturedAt: c.capturedAt,
           dropChance: c.dropChance,
           baseDropChance: c.baseDropChance,
@@ -491,19 +498,21 @@ export function createLocalApi({
 
       const pokemonIds = picks.map((p) => p.id)
       const owned = (await d.owned.bulkGet([...new Set(pokemonIds)])).filter((o) => o !== undefined)
-      const captures = levelUpCaptures(pokemonIds, new Map(owned.map((o) => [o.pokemonId, o.level])))
+      // nombre de captures de chaque Pokémon après chaque tirage, dans l'ordre
+      const counts = new Map(owned.map((o) => [o.pokemonId, o.captureCount]))
+      const captures = pokemonIds.map((pokemonId) => {
+        const before = counts.get(pokemonId) ?? 0
+        counts.set(pokemonId, before + 1)
+        return { pokemonId, isNew: before === 0, countAfter: before + 1 }
+      })
 
-      const totals = new Map<number, { level: number; count: number }>()
-      for (const c of captures)
-        totals.set(c.pokemonId, { level: c.levelAfter, count: (totals.get(c.pokemonId)?.count ?? 0) + 1 })
       const ownedById = new Map(owned.map((o) => [o.pokemonId, o]))
       await d.owned.bulkPut(
-        [...totals].map(([pokemonId, { level, count }]) => {
+        [...new Set(pokemonIds)].map((pokemonId) => {
           const prev = ownedById.get(pokemonId)
           return {
             pokemonId,
-            level,
-            captureCount: (prev?.captureCount ?? 0) + count,
+            captureCount: counts.get(pokemonId) ?? 1,
             favoriteSlot: prev?.favoriteSlot ?? null,
             firstCapturedAt: prev?.firstCapturedAt ?? endedAt,
             lastCapturedAt: endedAt,
