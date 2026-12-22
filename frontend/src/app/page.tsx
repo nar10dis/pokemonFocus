@@ -1,6 +1,8 @@
 import { AuthShell } from "@/components/auth-shell"
 import { LoginForm } from "@/components/login-form"
+import { NewTrainerForm } from "@/components/new-trainer-form"
 import { SpriteAnimation } from "@/components/sprite-animation"
+import { isLocalMode } from "@/lib/data-mode"
 import { numberedFrames } from "@/lib/sprites"
 
 export default function Home() {
@@ -25,7 +27,8 @@ export default function Home() {
         />
       }
     >
-      <LoginForm />
+      {/* mode local : pas de compte, un dresseur par appareil */}
+      {isLocalMode ? <NewTrainerForm /> : <LoginForm />}
     </AuthShell>
   )
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { BookOpen, Hourglass, Sparkles, Users, Wrench } from "lucide-react"
+import { BookOpen, Hourglass, IdCard, Sparkles, Users, Wrench } from "lucide-react"
 import { motion } from "motion/react"
 import Link from "next/link"
 import { useMemo } from "react"
@@ -10,6 +10,7 @@ import { PokeButton } from "@/components/poke-button"
 import { ProgressBar } from "@/components/progress-bar"
 import { SpriteAnimation } from "@/components/sprite-animation"
 import { WeeklyChart } from "@/components/weekly-chart"
+import { isLocalMode } from "@/lib/data-mode"
 import { useActiveSession, useFriendRequests, useProfile, useWeekSessions } from "@/lib/queries"
 import { dailyGoalMinutes, formatClock, formatMinutes, startOfWeek } from "@/lib/time"
 import { cn } from "@/lib/utils"
@@ -83,7 +84,12 @@ export default function HomePage() {
           </BigLink>
           <div className="grid grid-cols-2 gap-4">
             <SmallLink href="/pokemon" icon={BookOpen} label="Mes Pokémon" delay={0.26} />
-            <SmallLink href="/friends" icon={Users} label="Amis" delay={0.32} badge={pending} />
+            {/* mode local : pas d'amis (ils reviendront avec le serveur) */}
+            {isLocalMode ? (
+              <SmallLink href="/profile" icon={IdCard} label="Carte Dresseur" delay={0.32} />
+            ) : (
+              <SmallLink href="/friends" icon={Users} label="Amis" delay={0.32} badge={pending} />
+            )}
           </div>
         </div>
       </div>

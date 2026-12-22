@@ -3,7 +3,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Check, UserMinus, UserPlus, X } from "lucide-react"
 import { motion } from "motion/react"
-import { useState } from "react"
+import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Loading, PageShell } from "@/components/page-shell"
 import { PokemonImage } from "@/components/pokemon-image"
@@ -12,10 +13,21 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { api, errorMessage, type Friend, type FriendRequest } from "@/lib/api"
 import { keys, useFriendRequests, useFriends } from "@/lib/queries"
+import { isLocalMode } from "@/lib/data-mode"
 import { timeAgo } from "@/lib/time"
 import { PokeButton } from "@/components/poke-button"
 
 export default function FriendsPage() {
+  const router = useRouter()
+  // mode local : pas d'amis, la page n'est pas accessible
+  useEffect(() => {
+    if (isLocalMode) router.replace("/home")
+  }, [router])
+  if (isLocalMode) return <Loading />
+  return <Friends />
+}
+
+function Friends() {
   const queryClient = useQueryClient()
   const friends = useFriends()
   const requests = useFriendRequests()
