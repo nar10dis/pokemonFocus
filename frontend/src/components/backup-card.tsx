@@ -44,7 +44,7 @@ export function BackupCard() {
   async function onExport() {
     try {
       const name = await exportBackup()
-      toast.success(`Sauvegarde exportée : ${name}`)
+      toast.success(`Sauvegarde exportée : ${name}`, { duration: 8000 })
     } catch (err) {
       console.error(err)
       toast.error("Export impossible")

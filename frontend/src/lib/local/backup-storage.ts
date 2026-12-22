@@ -6,7 +6,9 @@
  *   qui survit à une désinstallation. Il suffira d'ajouter l'implémentation et de la
  *   choisir dans `getBackupStorage()`.
  */
+import { Capacitor } from "@capacitor/core"
 import Dexie, { type EntityTable } from "dexie"
+import { NativeBackupStorage } from "./native-backup-storage"
 
 /** nombre de sauvegardes automatiques gardées (les plus anciennes sont supprimées) */
 export const AUTO_BACKUPS_KEPT = 10
@@ -14,6 +16,8 @@ export const AUTO_BACKUPS_KEPT = 10
 export type StoredBackup = { fileName: string; savedAt: string }
 
 export interface BackupStorage {
+  /** où l'utilisateur retrouve un fichier exporté (affiché après l'export) */
+  exportLocation?: string
   /** écrit une sauvegarde automatique et ne garde que les `AUTO_BACKUPS_KEPT` dernières */
   saveAuto(fileName: string, json: string): Promise<void>
   /** sauvegardes automatiques, la plus récente d'abord */
@@ -35,7 +39,8 @@ class BackupDb extends Dexie {
   }
 }
 
-class BrowserBackupStorage implements BackupStorage {
+export class BrowserBackupStorage implements BackupStorage {
+  exportLocation = "Téléchargements"
   private db = new BackupDb()
 
   async saveAuto(fileName: string, json: string) {
@@ -68,25 +73,34 @@ class BrowserBackupStorage implements BackupStorage {
   }
 
   pickFile() {
-    return new Promise<string | null>((resolve, reject) => {
-      const input = document.createElement("input")
-      input.type = "file"
-      input.accept = "application/json,.json"
-      input.addEventListener("cancel", () => resolve(null))
-      input.addEventListener("change", () => {
-        const file = input.files?.[0]
-        if (!file) return resolve(null)
-        file.text().then(resolve, reject)
-      })
-      input.click()
-    })
+    return pickTextFile()
   }
+}
+
+/**
+ * Sélecteur de fichiers du système (navigateur, et WebView Android : Capacitor le
+ * relaie vers le sélecteur natif, qui voit Documents, Téléchargements, Drive…).
+ */
+export function pickTextFile() {
+  return new Promise<string | null>((resolve, reject) => {
+    const input = document.createElement("input")
+    input.type = "file"
+    input.accept = "application/json,.json"
+    input.addEventListener("cancel", () => resolve(null))
+    input.addEventListener("change", () => {
+      const file = input.files?.[0]
+      if (!file) return resolve(null)
+      file.text().then(resolve, reject)
+    })
+    input.click()
+  })
 }
 
 let storage: BackupStorage | null = null
 
 export function getBackupStorage(): BackupStorage {
-  storage ??= new BrowserBackupStorage()
+  // dans l'APK : fichiers dans Documents/PokemonFocus/, qui survivent à une désinstallation
+  storage ??= Capacitor.isNativePlatform() ? new NativeBackupStorage() : new BrowserBackupStorage()
   return storage
 }
 

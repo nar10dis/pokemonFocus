@@ -18,11 +18,12 @@ async function localDb() {
   return getLocalApi().open()
 }
 
-/** Remet un fichier de sauvegarde à l'utilisateur ; renvoie son nom. */
+/** Remet un fichier de sauvegarde à l'utilisateur ; renvoie où le trouver (« Documents/PokemonFocus/… »). */
 export async function exportBackup(): Promise<string> {
   const fileName = backupFileName("export")
-  await getBackupStorage().exportFile(fileName, serializeBackup(await createBackup(await localDb())))
-  return fileName
+  const storage = getBackupStorage()
+  await storage.exportFile(fileName, serializeBackup(await createBackup(await localDb())))
+  return storage.exportLocation ? `${storage.exportLocation}/${fileName}` : fileName
 }
 
 /** Fait choisir un fichier et le valide (lève `BackupError`) ; `null` si annulé. Rien n'est écrit. */
