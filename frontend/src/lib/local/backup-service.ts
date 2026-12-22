@@ -1,0 +1,43 @@
+/**
+ * Actions de sauvegarde pour l'interface (profil), branchées sur la base par défaut.
+ * La logique (format, validation, restauration) est dans `backup.ts`, le stockage
+ * des fichiers dans `backup-storage.ts`.
+ */
+import { getLocalApi } from "./api-local"
+import {
+  backupFileName,
+  createBackup,
+  parseBackup,
+  restoreBackup,
+  serializeBackup,
+  type BackupFile,
+} from "./backup"
+import { getBackupStorage } from "./backup-storage"
+
+async function localDb() {
+  return getLocalApi().open()
+}
+
+/** Remet un fichier de sauvegarde à l'utilisateur ; renvoie son nom. */
+export async function exportBackup(): Promise<string> {
+  const fileName = backupFileName("export")
+  await getBackupStorage().exportFile(fileName, serializeBackup(await createBackup(await localDb())))
+  return fileName
+}
+
+/** Fait choisir un fichier et le valide (lève `BackupError`) ; `null` si annulé. Rien n'est écrit. */
+export async function pickBackupFile(): Promise<BackupFile | null> {
+  const text = await getBackupStorage().pickFile()
+  return text === null ? null : parseBackup(text)
+}
+
+export const listAutoBackups = () => getBackupStorage().listAuto()
+
+export async function readAutoBackup(fileName: string): Promise<BackupFile> {
+  return parseBackup(await getBackupStorage().readAuto(fileName))
+}
+
+/** Remplace toutes les données (une sauvegarde « avant-import » est faite juste avant). */
+export async function importBackup(file: BackupFile) {
+  await restoreBackup(await localDb(), file)
+}

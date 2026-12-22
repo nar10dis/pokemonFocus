@@ -27,6 +27,7 @@ import { Loading, PageShell } from "@/components/page-shell"
 import { PokemonImage } from "@/components/pokemon-image"
 import { SimpleSelect } from "@/components/simple-select"
 import { AvatarDialog } from "@/components/avatar-dialog"
+import { BackupCard } from "@/components/backup-card"
 import { TrainerAvatar } from "@/components/trainer-avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -39,7 +40,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { api, authApi, errorMessage, type TitleWord, type UserStats } from "@/lib/api"
+import { api, authApi, errorMessage, isLocalMode, type TitleWord, type UserStats } from "@/lib/api"
 import { keys, useFriends, usePokedex, useProfile, useTitles } from "@/lib/queries"
 import { isVisibleRegion, REGIONS } from "@/lib/regions"
 import { dateFormat, dateTimeFormat, formatMinutes, timeAgo } from "@/lib/time"
@@ -76,13 +77,18 @@ export default function ProfilePage() {
 
   const info = [
     { icon: IdCard, label: "ID Dresseur", value: `#${String(p.id).padStart(5, "0")}` },
-    { icon: Mail, label: "Email", value: p.email },
-    { icon: CalendarDays, label: "Inscrit le", value: dateFormat.format(new Date(p.createdAt)) },
-    {
-      icon: Clock,
-      label: "Dernière connexion",
-      value: p.lastLoginAt ? dateTimeFormat.format(new Date(p.lastLoginAt)) : "—",
-    },
+    // mode local : pas de compte, donc ni email ni connexion
+    ...(isLocalMode ? [] : [{ icon: Mail, label: "Email", value: p.email }]),
+    { icon: CalendarDays, label: isLocalMode ? "Aventure commencée le" : "Inscrit le", value: dateFormat.format(new Date(p.createdAt)) },
+    ...(isLocalMode
+      ? []
+      : [
+          {
+            icon: Clock,
+            label: "Dernière connexion",
+            value: p.lastLoginAt ? dateTimeFormat.format(new Date(p.lastLoginAt)) : "—",
+          },
+        ]),
   ]
   const stats = [
     {
@@ -106,9 +112,11 @@ export default function ProfilePage() {
     <PageShell
       title="Carte Dresseur"
       actions={
-        <PokeButton color="red" onClick={logout}>
-          <LogOut data-icon="inline-start" /> Déconnexion
-        </PokeButton>
+        isLocalMode ? undefined : (
+          <PokeButton color="red" onClick={logout}>
+            <LogOut data-icon="inline-start" /> Déconnexion
+          </PokeButton>
+        )
       }
     >
       <Card>
@@ -198,33 +206,37 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Amis</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            {friends.data?.length ? (
-              <ul className="flex flex-col gap-2">
-                {friends.data.slice(0, 6).map((f) => (
-                  <li key={f.id} className="tile flex items-center gap-3 rounded-lg px-3 py-2">
-                    <TrainerAvatar user={f} />
-                    <div className="min-w-0 flex-1">
-                      <p className="txt truncate font-bold">{f.username}</p>
-                      <p className="txt truncate text-xs font-semibold opacity-90">
-                        Vu {timeAgo(f.lastLoginAt)}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="txt text-sm font-semibold">Pas encore d&apos;amis.</p>
-            )}
-            <Link href="/friends" className="txt inline-flex items-center gap-1 self-end text-sm font-bold underline underline-offset-4">
-              <Users className="size-4" /> Gérer mes amis ›
-            </Link>
-          </CardContent>
-        </Card>
+        {isLocalMode ? (
+          <BackupCard />
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle>Amis</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              {friends.data?.length ? (
+                <ul className="flex flex-col gap-2">
+                  {friends.data.slice(0, 6).map((f) => (
+                    <li key={f.id} className="tile flex items-center gap-3 rounded-lg px-3 py-2">
+                      <TrainerAvatar user={f} />
+                      <div className="min-w-0 flex-1">
+                        <p className="txt truncate font-bold">{f.username}</p>
+                        <p className="txt truncate text-xs font-semibold opacity-90">
+                          Vu {timeAgo(f.lastLoginAt)}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="txt text-sm font-semibold">Pas encore d&apos;amis.</p>
+              )}
+              <Link href="/friends" className="txt inline-flex items-center gap-1 self-end text-sm font-bold underline underline-offset-4">
+                <Users className="size-4" /> Gérer mes amis ›
+              </Link>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </PageShell>
   )
