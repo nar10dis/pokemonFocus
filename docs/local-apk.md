@@ -88,6 +88,22 @@ valeurs générées automatiquement.
 - Ajouter une génération plus tard = la rééquilibrer d'abord dans l'outil,
   livrer les raretés (`backend`), puis l'ouvrir dans l'APK (`frontend`).
 
+### Doublons : « ×N » au lieu du niveau
+
+Décision (2026-12-22) : **plus de niveau**. Un Pokémon possédé affiche le
+nombre de fois où il a été capturé, « ×N » (`captureCount`). La logique
+ludique des doublons viendra plus tard (Roadmap, Objectif 2).
+
+- Couche locale : `owned` stocke `captureCount`, **pas de `level`** (évite une
+  migration Dexie le jour où on le retire). Les captures de session portent
+  `countAfter` (nombre après cette capture) à la place de `levelAfter`.
+- Écrans : Pokédex (`pokemon/page.tsx` : badge, tri « Captures », filtre
+  minimum), favoris du profil, résultat de session (« Nouveau ! » ou « ×N »).
+  Amis : page masquée dans l'APK, rien à faire.
+- Serveur (gelé) : rien à changer maintenant. Au retour du NAS : exposer
+  `captureCount` dans les favoris et `countAfter` dans les captures, puis
+  supprimer `level` par migration.
+
 ### `frontend` (l'essentiel du travail)
 
 Dans l'ordre :
