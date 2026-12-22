@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { TestModeBanner } from "@/components/test-mode-banner"
 
 export function SiteHeader() {
   return (
@@ -19,6 +20,7 @@ export function SiteHeader() {
           Profil
         </Link>
       </div>
+      <TestModeBanner />
     </header>
   )
 }

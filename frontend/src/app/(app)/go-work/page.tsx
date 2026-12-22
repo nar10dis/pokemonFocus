@@ -26,6 +26,7 @@ import {
   useWeekSessions,
 } from "@/lib/queries"
 import { isVisibleRegion, REGIONS } from "@/lib/regions"
+import { TEST_SESSION_MINUTES, useTestMode } from "@/lib/test-mode"
 import { dailyGoalMinutes, formatMinutes, isSameDay, startOfWeek } from "@/lib/time"
 import { cn } from "@/lib/utils"
 
@@ -68,6 +69,7 @@ export default function GoWorkPage() {
   const themes = useThemes()
   const week = useWeekSessions(weekStart)
   const active = useActiveSession()
+  const testMode = useTestMode()
 
   const [region, setRegion] = useState<string | null>(null)
   const [themeId, setThemeId] = useState<number | null>(null)
@@ -116,7 +118,10 @@ export default function GoWorkPage() {
   const dailyGoal = dailyGoalMinutes(profile.data.weeklyGoalMinutes, profile.data.workDays)
   const left = dailyGoal - todayMinutes
   const regionOwned = regionPokemon.filter((p) => owned.has(p.id)).length
-  const validMinutes = minutes >= MIN_MINUTES && minutes <= MAX_MINUTES
+  const validMinutes =
+    (minutes >= MIN_MINUTES && minutes <= MAX_MINUTES) ||
+    // mode test : durées courtes en plus (vérifiées aussi par l'api locale)
+    (testMode && (TEST_SESSION_MINUTES as readonly number[]).includes(minutes))
 
   return (
     <PageShell title="Go Work !" subtitle="Prépare ta prochaine session de focus.">
@@ -218,10 +223,12 @@ export default function GoWorkPage() {
         <Card>
           <CardHeader>
             <CardTitle>3 · Durée</CardTitle>
-            <CardDescription>Entre 30 min et 4 h.</CardDescription>
+            <CardDescription>
+              Entre 30 min et 4 h.{testMode && " Mode test : 1, 2 ou 5 min aussi."}
+            </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap items-center gap-2">
-            {PRESETS.map((m) => (
+            {(testMode ? [...TEST_SESSION_MINUTES, ...PRESETS] : PRESETS).map((m) => (
               <Chip key={m} selected={minutes === m} onClick={() => setMinutes(m)}>
                 {formatMinutes(m)}
               </Chip>
@@ -257,7 +264,7 @@ export default function GoWorkPage() {
       </motion.div>
       {cover && <CoverFrom from={cover} onCovered={() => router.push("/working")} />}
 
-      {process.env.NODE_ENV !== "production" && (
+      {(process.env.NODE_ENV !== "production" || testMode) && (
         <Button
           variant="outline"
           className="self-center"

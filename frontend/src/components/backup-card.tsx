@@ -24,6 +24,7 @@ import {
   pickBackupFile,
   readAutoBackup,
 } from "@/lib/local/backup-service"
+import { useTestMode } from "@/lib/test-mode"
 import { dateTimeFormat } from "@/lib/time"
 
 const autoBackupsKey = ["auto-backups"] as const
@@ -33,6 +34,24 @@ const failure = (err: unknown) =>
 
 /** Mode local : exporter / importer ses données (fichier JSON) et restaurer une sauvegarde auto. */
 export function BackupCard() {
+  const testMode = useTestMode()
+  if (testMode) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Sauvegarde</CardTitle>
+          <CardDescription>
+            Désactivée en mode test : les données de test ne sont ni exportées ni sauvegardées. Quitte
+            le mode test pour exporter tes vraies données.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    )
+  }
+  return <Backup />
+}
+
+function Backup() {
   const router = useRouter()
   const queryClient = useQueryClient()
   const autoBackups = useQuery({ queryKey: autoBackupsKey, queryFn: listAutoBackups })

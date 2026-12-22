@@ -28,6 +28,7 @@ import { PokemonImage } from "@/components/pokemon-image"
 import { SimpleSelect } from "@/components/simple-select"
 import { AvatarDialog } from "@/components/avatar-dialog"
 import { BackupCard } from "@/components/backup-card"
+import { TestModeCard } from "@/components/test-mode-card"
 import { TrainerAvatar } from "@/components/trainer-avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -239,6 +240,7 @@ export default function ProfilePage() {
           </Card>
         )}
       </div>
+      {isLocalMode && <TestModeCard />}
     </PageShell>
   )
 }
