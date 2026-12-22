@@ -94,7 +94,7 @@ export default function GoWorkPage() {
       queryClient.setQueryData(keys.session(session.id), session)
       for (const k of [keys.sessions, keys.collection, keys.profile, keys.titles])
         queryClient.invalidateQueries({ queryKey: k })
-      router.push(`/result/${session.id}`)
+      router.push(`/result?id=${session.id}`)
     },
     onError: (err) => toast.error(errorMessage(err)),
   })

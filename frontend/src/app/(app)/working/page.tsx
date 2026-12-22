@@ -75,7 +75,7 @@ export default function WorkingPage() {
       queryClient.setQueryData(keys.session(s.id), s)
       queryClient.setQueryData(keys.activeSession, null)
       refreshAfterEnd()
-      router.replace(`/result/${s.id}`)
+      router.replace(`/result?id=${s.id}`)
     },
     onError: () => {
       // horloges décalées de quelques secondes : on réessaie un peu plus tard

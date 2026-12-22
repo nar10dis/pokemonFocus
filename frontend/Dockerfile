@@ -14,6 +14,9 @@ RUN npm ci
 COPY . .
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# l'image Docker sert le mode serveur (`next start`) ; le mode local est un export statique
+ARG NEXT_PUBLIC_DATA_MODE=server
+ENV NEXT_PUBLIC_DATA_MODE=$NEXT_PUBLIC_DATA_MODE
 RUN npm run build
 
 FROM base AS prod

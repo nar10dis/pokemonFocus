@@ -4,8 +4,8 @@ import { useQuery } from "@tanstack/react-query"
 import { ArrowUp, Sparkles } from "lucide-react"
 import { motion } from "motion/react"
 import Link from "next/link"
-import { useParams, useRouter } from "next/navigation"
-import { useEffect, useMemo } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { Suspense, useEffect, useMemo } from "react"
 import { Loading, PageShell } from "@/components/page-shell"
 import { PokemonImage } from "@/components/pokemon-image"
 import { ProgressBar } from "@/components/progress-bar"
@@ -18,10 +18,22 @@ import { oddsLabel, rarityTier, streakBonusLabel } from "@/lib/rarity"
 import { dailyGoalMinutes, formatMinutes, isSameDay, startOfWeek } from "@/lib/time"
 import { cn } from "@/lib/utils"
 
+/**
+ * `/result?id=42` plutôt que `/result/42` : l'export statique (APK) ne peut pas
+ * générer une page par id de session, inconnus au build.
+ */
 export default function ResultPage() {
-  const { id } = useParams<{ id: string }>()
+  // useSearchParams exige une frontière Suspense pour l'export statique
+  return (
+    <Suspense fallback={<Loading />}>
+      <Result />
+    </Suspense>
+  )
+}
+
+function Result() {
   const router = useRouter()
-  const sessionId = Number(id)
+  const sessionId = Number(useSearchParams().get("id"))
   const session = useQuery({ queryKey: keys.session(sessionId), queryFn: () => api.session(sessionId) })
   const weekStart = useMemo(() => startOfWeek(), [])
   const week = useWeekSessions(weekStart)
