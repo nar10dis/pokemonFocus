@@ -1,7 +1,7 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import { ArrowUp, Sparkles } from "lucide-react"
+import { Sparkles } from "lucide-react"
 import { motion } from "motion/react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -16,6 +16,7 @@ import { api } from "@/lib/api"
 import { keys, useProfile, useWeekSessions } from "@/lib/queries"
 import { oddsLabel, rarityTier, streakBonusLabel } from "@/lib/rarity"
 import { dailyGoalMinutes, formatMinutes, isSameDay, startOfWeek } from "@/lib/time"
+import { captureCountLabel } from "@/lib/captures"
 import { cn } from "@/lib/utils"
 
 /**
@@ -123,7 +124,7 @@ function Result() {
                       </>
                     ) : (
                       <>
-                        <ArrowUp className="size-3" /> Niv. {c.levelAfter}
+                        {captureCountLabel(c.countAfter, c.levelAfter)}
                       </>
                     )}
                   </span>

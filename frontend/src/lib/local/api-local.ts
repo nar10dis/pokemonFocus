@@ -167,7 +167,7 @@ export function createLocalApi({
     const owned = await (await open()).owned.filter((o) => o.favoriteSlot !== null).toArray()
     return owned
       .sort((a, b) => (a.favoriteSlot ?? 0) - (b.favoriteSlot ?? 0))
-      .map((o) => ({ favoriteSlot: o.favoriteSlot, level: levelFromCount(o.captureCount), pokemon: pokemonById(o.pokemonId) }))
+      .map((o) => ({ favoriteSlot: o.favoriteSlot, level: levelFromCount(o.captureCount), captureCount: o.captureCount, pokemon: pokemonById(o.pokemonId) }))
   }
 
   async function profile(): Promise<Profile> {
@@ -382,6 +382,7 @@ export function createLocalApi({
           pokemonId: c.pokemonId,
           isNew: c.isNew,
           levelAfter: levelFromCount(c.countAfter),
+          countAfter: c.countAfter,
           capturedAt: c.capturedAt,
           dropChance: c.dropChance,
           baseDropChance: c.baseDropChance,

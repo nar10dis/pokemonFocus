@@ -44,6 +44,7 @@ import { api, authApi, errorMessage, isLocalMode, type TitleWord, type UserStats
 import { keys, useFriends, usePokedex, useProfile, useTitles } from "@/lib/queries"
 import { isVisibleRegion, REGIONS } from "@/lib/regions"
 import { dateFormat, dateTimeFormat, formatMinutes, timeAgo } from "@/lib/time"
+import { captureCountLabel } from "@/lib/captures"
 import { cn } from "@/lib/utils"
 import { PokeButton } from "@/components/poke-button"
 
@@ -190,7 +191,7 @@ export default function ProfilePage() {
                       <>
                         <PokemonImage pokemon={fav.pokemon} size={72} />
                         <p className="txt truncate text-xs font-bold">
-                          {fav.pokemon.name} · Niv. {fav.level}
+                          {fav.pokemon.name} {captureCountLabel(fav.captureCount, fav.level)}
                         </p>
                       </>
                     ) : (

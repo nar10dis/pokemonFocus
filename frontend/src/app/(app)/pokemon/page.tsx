@@ -16,14 +16,15 @@ import { isVisibleRegion, REGIONS } from "@/lib/regions"
 import { cn } from "@/lib/utils"
 
 const ALL = "all"
-const LEVELS = [1, 2, 5, 10, 25, 50]
+/** filtre « capturé au moins N fois » */
+const MIN_COUNTS = [2, 3, 5, 10, 25, 50]
 /** multiple de 12 : la dernière ligne reste pleine (2, 3, 4 ou 6 colonnes) */
 const PAGE_SIZE = 48
 /** on charge le paquet suivant quand le bas de la liste est à moins de cette distance */
 const PRELOAD_MARGIN = "800px 0px"
 const SORTS = [
   { value: "number", label: "N° Pokédex" },
-  { value: "level", label: "Niveau" },
+  { value: "count", label: "Captures" },
   { value: "name", label: "Nom" },
 ]
 
@@ -35,7 +36,7 @@ export default function MyPokemonPage() {
   const [search, setSearch] = useState("")
   const [region, setRegion] = useState(ALL)
   const [type, setType] = useState(ALL)
-  const [minLevel, setMinLevel] = useState("0")
+  const [minCount, setMinCount] = useState("0")
   const [sort, setSort] = useState("number")
   const [ownedOnly, setOwnedOnly] = useState(false)
 
@@ -79,22 +80,22 @@ export default function MyPokemonPage() {
 
   const list = useMemo(() => {
     const q = search.trim().toLowerCase().replace(/^#/, "")
-    const level = Number(minLevel)
+    const min = Number(minCount)
     const filtered = dex.filter((p) => {
       const o = owned.get(p.id)
-      if ((ownedOnly || level > 0) && !o) return false
-      if (level > 0 && o!.level < level) return false
+      if ((ownedOnly || min > 0) && !o) return false
+      if (min > 0 && o!.captureCount < min) return false
       if (region !== ALL && p.region !== region) return false
       if (type !== ALL && !p.types.includes(type)) return false
       // le nom des Pokémon pas encore capturés reste secret : recherche par numéro seulement
       if (q && !(String(p.id) === q.replace(/^0+/, "") || (o && p.name.toLowerCase().includes(q)))) return false
       return true
     })
-    const lvl = (p: Pokemon) => owned.get(p.id)?.level ?? 0
-    if (sort === "level") filtered.sort((a, b) => lvl(b) - lvl(a) || a.id - b.id)
+    const count = (p: Pokemon) => owned.get(p.id)?.captureCount ?? 0
+    if (sort === "count") filtered.sort((a, b) => count(b) - count(a) || a.id - b.id)
     if (sort === "name") filtered.sort((a, b) => a.name.localeCompare(b.name, "fr"))
     return filtered
-  }, [dex, owned, search, region, type, minLevel, sort, ownedOnly])
+  }, [dex, owned, search, region, type, minCount, sort, ownedOnly])
 
   if (!pokedex.data || !collection.data) return <Loading />
 
@@ -128,12 +129,12 @@ export default function MyPokemonPage() {
             options={[{ value: ALL, label: "Tous types" }, ...types.map((t) => ({ value: t, label: t }))]}
           />
           <SimpleSelect
-            label="Niveau minimum"
-            value={minLevel}
-            onChange={setMinLevel}
+            label="Captures minimum"
+            value={minCount}
+            onChange={setMinCount}
             options={[
-              { value: "0", label: "Tous niveaux" },
-              ...LEVELS.map((l) => ({ value: String(l), label: `Niv. ${l}+` })),
+              { value: "0", label: "Toutes captures" },
+              ...MIN_COUNTS.map((n) => ({ value: String(n), label: `×${n} et plus` })),
             ]}
           />
           <SimpleSelect label="Trier par" value={sort} onChange={setSort} options={SORTS} />
@@ -149,7 +150,7 @@ export default function MyPokemonPage() {
       ) : (
         // la clé remet le compteur à zéro dès qu'un filtre ou le tri change
         <PokemonGrid
-          key={[search, region, type, minLevel, sort, ownedOnly].join("|")}
+          key={[search, region, type, minCount, sort, ownedOnly].join("|")}
           list={list}
           owned={owned}
           favorites={favorites}
@@ -249,7 +250,7 @@ function PokemonCard({
       </p>
       {owned ? (
         <p className="txt text-xs font-bold">
-          Niv. {owned.level} · {pokemon.types.join(" / ")}
+          ×{owned.captureCount} · {pokemon.types.join(" / ")}
         </p>
       ) : (
         <p className="txt text-xs font-semibold opacity-70">{pokemon.region}</p>

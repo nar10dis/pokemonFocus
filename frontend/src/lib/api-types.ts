@@ -26,6 +26,7 @@ export type Pokemon = {
 
 export type OwnedPokemon = {
   pokemonId: number;
+  /** niveau (serveur) : plus affiché, remplacé par « ×captureCount » */
   level: number;
   captureCount: number;
   favoriteSlot: number | null;
@@ -33,7 +34,13 @@ export type OwnedPokemon = {
   lastCapturedAt: string;
 };
 
-export type Favorite = { favoriteSlot?: number | null; level: number; pokemon: Pokemon };
+export type Favorite = {
+  favoriteSlot?: number | null;
+  level: number;
+  /** nombre de captures (affiché « ×N ») ; absent en mode serveur pour l'instant */
+  captureCount?: number;
+  pokemon: Pokemon;
+};
 
 /** accessoire posé sur l'avatar : x/y = centre, en % de l'avatar */
 export type AvatarCosmetic = { id: string; x: number; y: number; back: boolean };
@@ -99,6 +106,8 @@ export type SessionCapture = {
   pokemonId: number;
   isNew: boolean;
   levelAfter: number;
+  /** nombre de captures de ce Pokémon après celle-ci (« ×N ») ; absent en mode serveur pour l'instant */
+  countAfter?: number;
   capturedAt: string;
   /** probabilité (0-1) de tirer ce Pokémon, bonus de série compris ; null pour les anciennes captures */
   dropChance: number | null;
