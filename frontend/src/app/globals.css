@@ -186,6 +186,8 @@
       linear-gradient(to bottom, var(--bg), var(--bg-deep));
     background-size: 12px 12px, 100% 100%;
     background-attachment: fixed;
+    /* APK plein écran (viewport-fit=cover) : rien sous l'encoche ni la barre de gestes */
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   h1, h2, h3 {
     @apply font-heading;

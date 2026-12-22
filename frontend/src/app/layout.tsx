@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, Pixelify_Sans } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
@@ -17,6 +17,14 @@ const pixelify = Pixelify_Sans({
 export const metadata: Metadata = {
   title: "Pokemon Focus",
   description: "Reste concentré, dresseur.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // plein écran sous l'encoche : les marges viennent de env(safe-area-inset-*) (globals.css)
+  viewportFit: "cover",
+  themeColor: "#18D384",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
