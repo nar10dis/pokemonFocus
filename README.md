@@ -449,7 +449,9 @@ docker compose exec frontend npm run lint     # eslint
 
 Tests existants : `backend/src/sessions/capture.spec.ts`,
 `backend/src/stats/streak.spec.ts`, `backend/test/app.e2e-spec.ts`.
-Pas encore de tests frontend.
+Frontend : `docker compose exec frontend npm test` (Vitest) — logique de jeu
+(`src/lib/game/`), API locale, sauvegardes et migrations (`src/lib/local/`,
+fixtures figées dans `src/lib/local/fixtures/`, à ne jamais régénérer).
 
 ---
 
@@ -498,7 +500,7 @@ Détail, ordre et règles « ne jamais perdre les données » dans
 - [ ] **`frontend` · M** — Capacitor + variante debug séparée + `make apk`.
 - [ ] **`frontend` · S** — Artworks en WebP ; notification de fin de session.
 - [ ] **`frontend` · M** — Workflow `android.yml` (APK signé → GitHub Release).
-- [ ] **`test` · M** — Vitest frontend : logique, `api-local`, migrations, export/import.
+- [x] **`test` · M** — Vitest frontend : logique, `api-local`, migrations, export/import.
 - [ ] **`hardening` · S** — Relecture APK.
 - [ ] **humain · S** — Keystore (sauvegardée hors du dépôt) + secrets GitHub, Obtainium.
 
