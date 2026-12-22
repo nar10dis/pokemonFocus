@@ -430,7 +430,10 @@ sessions terminées avant ce champ). Puis `captures[]`, dans l'ordre du tirage :
   travaillés d'affilée plafonne la rareté prise en compte, ce qui avantage les
   rares ;
 - chaque capture enregistre sa chance de tirage (`dropChance`) ;
-- un doublon fait monter le Pokémon d'un niveau (max 100) ;
+- un doublon augmente le **nombre de captures** du Pokémon, affiché « ×N »
+  (décision 2026-12-22 : plus de niveau affiché ; une logique de doublons plus
+  ludique sera définie plus tard). Le serveur calcule encore un `level`
+  (max 100) que le frontend n'affiche plus ;
 - durée de session autorisée : 30 à 240 minutes.
 
 ---
@@ -488,6 +491,7 @@ Détail, ordre et règles « ne jamais perdre les données » dans
 
 - [ ] **`frontend` · L** — Couche de données locale (Dexie + logique copiée du backend, même interface que `api.ts`).
 - [ ] **`frontend` · S** — Sans compte (dresseur local), page Amis masquée.
+- [ ] **`frontend` · S** — Doublons : « ×N » (nombre de captures) au lieu de « Niv. X » partout.
 - [ ] **`frontend` · M** — Sauvegarde auto + Exporter / Importer (avant tout usage réel).
 - [ ] **`frontend` · S** — Export statique (`output: "export"`, `result?id=`).
 - [ ] **`frontend` · M** — Responsive 360 px, encoches, tactile, Wake Lock.
@@ -547,5 +551,7 @@ Important (avant d'avoir de vrais utilisateurs) :
 - [ ] **humain puis `backend` + `frontend` · M par génération — Ouvrir les
   générations 2+ dans l'APK** : rééquilibrer les raretés dans
   `pokedex-fr.html`, livrer `pokemon.json`, puis élargir le catalogue embarqué.
+- [ ] **humain · ? — Logique des doublons** : à inventer (évolutions,
+  bonbons, shiny…). En attendant, un doublon ne fait qu'augmenter « ×N ».
 - [ ] Features : échanges entre amis, évolutions, badges d'arène, classement
   hebdo.
